@@ -29,8 +29,9 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const API_URL=import.meta.env.VITE_API_URL
 const checkLogin = (data) => {
-  axios.post("http://localhost:8080/CheckLogin", data).then(
+  axios.post(`${API_URL}/CheckLogin`, data).then(
     (response) => {
 
       if (response.data.token) {

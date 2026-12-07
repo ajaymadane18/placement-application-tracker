@@ -14,7 +14,7 @@ const [deletingId, setDeletingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-
+const API_URL=import.meta.env.VITE_API_URL
     
   const fun = () => {
     navigate("/addApplication");
@@ -22,7 +22,7 @@ const [deletingId, setDeletingId] = useState(null);
 
   const getApplication = async () => {
     const token = localStorage.getItem("token");
-
+ console.log("token is:",token);
     if (!token) {
       navigate("/login");
       return;
@@ -30,7 +30,7 @@ const [deletingId, setDeletingId] = useState(null);
 
     try {
       const response = await axios.get(
-        "http://localhost:8080/getApplication",
+        `${API_URL}/getApplication`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -56,7 +56,10 @@ const [deletingId, setDeletingId] = useState(null);
       setLoading(false);
     }
   };
-
+  console.log("api_url is:",API_URL);
+ 
+  
+  
   useEffect(() => {
     getApplication();
   }, []);
@@ -120,7 +123,7 @@ const handleUpdate = async (e) => {
     setUpdating(true);
 
     await axios.put(
-      `http://localhost:8080/updateApplication/${editingApplication.application_id}`,
+      `${API_URL}/updateApplication/${editingApplication.application_id}`,
       editingApplication,
       {
         headers: {
@@ -173,7 +176,7 @@ const handleDelete = async (id) => {
     setDeletingId(id);
 
     await axios.delete(
-      `http://localhost:8080/deleteApplication/${id}`,
+      `${API_URL}/deleteApplication/${id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`

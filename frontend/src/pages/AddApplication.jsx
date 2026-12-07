@@ -1,26 +1,30 @@
-
+import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import React, { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+
 
 function AddApplication() {
+  const navigate = useNavigate();
   const [application,setApplication]=useState({})
 
   const handleform=(e)=>{
       e.preventDefault()
       postApplication(application)
   }
-
+const API_URL=import.meta.env.VITE_API_URL
   const postApplication=(application)=>{
     const token=localStorage.getItem("token")
 
-    axios.post("http://localhost:8080/addApplication",application,{
+    axios.post(`${API_URL}/addApplication`,application,{
       headers: {
         Authorization: `Bearer ${token}`
       }
     }).then(
       (response)=>{
         alert("application submited")
+             setTimeout(() => {
+        navigate("/dashboard");
+      }, 1500);
       },(error)=>{
         console.log("somthing went wrong");
       }

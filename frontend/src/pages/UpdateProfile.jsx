@@ -28,7 +28,7 @@ function UpdateProfile() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-
+const API_URL=import.meta.env.VITE_API_URL
   // Load existing profile
   useEffect(() => {
     fetchProfile();
@@ -39,7 +39,7 @@ function UpdateProfile() {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:8080/api/profile",
+        `${API_URL}/api/profile`,
         {
           headers: {
             Authorization: `Bearer ${token}`

@@ -6,7 +6,7 @@ import axios from "axios";
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
-
+const API_URL=import.meta.env.VITE_API_URL
   const [isLoggedIn, setIsLoggedIn] = useState(
     !!localStorage.getItem("token")
   );
@@ -20,7 +20,7 @@ useEffect(() => {
   setIsLoggedIn(!!token);
 
   if (token) {
-    axios.get("http://localhost:8080/api/profile", {
+    axios.get(`${API_URL}/api/profile`, {
       headers: {
         Authorization: `Bearer ${token}`
       }

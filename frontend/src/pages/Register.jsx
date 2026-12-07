@@ -48,9 +48,9 @@ const Register = () => {
             postRegister(register);
         }
     };
-
+const API_URL=import.meta.env.VITE_API_URL
     const postRegister = (data) => {
-        axios.post("http://localhost:8080/saveRegister", data).then(
+        axios.post(`${API_URL}/saveRegister`, data).then(
             (response) => {
                 console.log(response);
                 console.log("success");
