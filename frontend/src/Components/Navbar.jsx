@@ -3,39 +3,80 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
+// Check whether JWT token is valid and not expired
+const isTokenValid = (token) => {
+  if (!token) return false;
+
+  try {
+    const base64Payload = token.split(".")[1]
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const payload = JSON.parse(
+      atob(base64Payload.padEnd(Math.ceil(base64Payload.length / 4) * 4, "="))
+    );
+
+    return payload.exp && payload.exp * 1000 > Date.now();
+  } catch (error) {
+    return false;
+  }
+};
+
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
-const API_URL=import.meta.env.VITE_API_URL
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    !!localStorage.getItem("token")
+
+  const [isLoggedIn, setIsLoggedIn] = useState(() =>
+    isTokenValid(localStorage.getItem("token"))
   );
 
- const [profile, setProfile] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
 
-useEffect(() => {
-  const token = localStorage.getItem("token");
+  // Remove all stored login information
+  const clearSession = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    localStorage.removeItem("name");
+    localStorage.removeItem("data");
 
-  setIsLoggedIn(!!token);
+    setIsLoggedIn(false);
+    setProfile(null);
+    setAccountOpen(false);
+  };
 
-  if (token) {
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!isTokenValid(token)) {
+      clearSession();
+      return;
+    }
+
+    setIsLoggedIn(true);
+
     axios.get(`${API_URL}/api/profile`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
     })
-    .then((response) => {
-      setProfile(response.data);
-    })
-    .catch((error) => {
-      console.log("Unable to fetch profile", error);
-      setProfile(null);
-    });
-  } else {
-    setProfile(null);
-  }
-}, [location.pathname]);
+      .then((response) => {
+        setProfile(response.data);
+      })
+      .catch((error) => {
+        console.log("Unable to fetch profile", error);
+
+        if (
+          error.response?.status === 401 ||
+          error.response?.status === 403
+        ) {
+          clearSession();
+        }
+      });
+
+  }, [location.pathname]);
 
   const handleSectionClick = (sectionId) => {
     if (location.pathname !== "/") {
@@ -48,18 +89,15 @@ useEffect(() => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-
-    setIsLoggedIn(false);
-    setProfile({});
-    setAccountOpen(false);
-
+    clearSession();
     navigate("/");
   };
 
   const fullname =
-    profile?.register?.fullname || profile?.fullname || "User";
+    profile?.register?.fullname ||
+    profile?.fullname ||
+    localStorage.getItem("name") ||
+    "User";
 
   const email =
     profile?.register?.email ||

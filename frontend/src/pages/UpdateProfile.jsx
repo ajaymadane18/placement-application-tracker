@@ -1,10 +1,46 @@
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-function UpdateProfile() {
+const API_URL = import.meta.env.VITE_API_URL;
 
+const GENDERS = ["Male", "Female", "Other", "Prefer not to say"];
+
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 " +
+  "placeholder:text-slate-400 outline-none transition " +
+  "focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15";
+
+function Field({ label, icon, children, full }) {
+  return (
+    <div className={full ? "sm:col-span-2" : ""}>
+      <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+        {icon && <span className="text-base">{icon}</span>}
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Section({ icon, title, subtitle, children }) {
+  return (
+    <section className="rounded-3xl bg-white p-6 shadow-xl shadow-indigo-100/60 ring-1 ring-slate-100 sm:p-8">
+      <div className="mb-6 flex items-center gap-4">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 text-xl shadow-md">
+          {icon}
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+          <p className="text-sm text-slate-500">{subtitle}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+function UpdateProfile() {
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState({
@@ -19,16 +55,19 @@ function UpdateProfile() {
     gender: "",
     linkedin: "",
     github: "",
-    bio: ""
+    leetcode: "",
+    gfg: "",
+    bio: "",
   });
 
   const [imagePreview, setImagePreview] = useState("");
   const [imageFile, setImageFile] = useState(null);
+  const [imgFailed, setImgFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-const API_URL=import.meta.env.VITE_API_URL
+
   // Load existing profile
   useEffect(() => {
     fetchProfile();
@@ -38,14 +77,9 @@ const API_URL=import.meta.env.VITE_API_URL
     try {
       const token = localStorage.getItem("token");
 
-      const response = await axios.get(
-        `${API_URL}/api/profile`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/profile`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       const data = response.data;
 
@@ -61,9 +95,10 @@ const API_URL=import.meta.env.VITE_API_URL
         gender: data.gender || "",
         linkedin: data.linkedin || "",
         github: data.github || "",
-        bio: data.bio || ""
+        leetcode: data.leetcode || "",
+        gfg: data.gfg || "",
+        bio: data.bio || "",
       });
-
     } catch (err) {
       console.error(err);
       setError("Unable to load your profile.");
@@ -75,11 +110,7 @@ const API_URL=import.meta.env.VITE_API_URL
   // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setProfile({
-      ...profile,
-      [name]: value
-    });
+    setProfile((prev) => ({ ...prev, [name]: value }));
   };
 
   // Handle profile image selection
@@ -100,6 +131,7 @@ const API_URL=import.meta.env.VITE_API_URL
 
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
+    setImgFailed(false);
     setError("");
   };
 
@@ -114,22 +146,15 @@ const API_URL=import.meta.env.VITE_API_URL
     try {
       const token = localStorage.getItem("token");
 
-      await axios.put(
-        "http://localhost:8080/api/profile",
-        profile,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+      await axios.put(`${API_URL}/api/profile`, profile, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       setMessage("Profile updated successfully!");
 
       setTimeout(() => {
         navigate("/profile");
       }, 1000);
-
     } catch (err) {
       console.error(err);
       setError("Failed to update profile. Please try again.");
@@ -140,353 +165,293 @@ const API_URL=import.meta.env.VITE_API_URL
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-slate-500 font-medium">Loading your profile...</p>
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-pink-50">
+        <div className="flex items-center gap-3 text-slate-500">
+          <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600" />
+          <p className="font-medium">Loading your profile...</p>
+        </div>
       </div>
     );
   }
 
+  const photoSrc = imagePreview || (!imgFailed && profile.profilePhoto) || "";
+
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-pink-50 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+      {/* Decorative blurred blobs */}
+      <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-indigo-300/30 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-[28rem] h-72 w-72 rounded-full bg-pink-300/30 blur-3xl" />
 
-      <div className="max-w-4xl mx-auto">
+      <form onSubmit={handleSubmit} className="relative mx-auto max-w-4xl space-y-8">
+        {/* Header card with photo */}
+        <div className="overflow-hidden rounded-3xl bg-white shadow-2xl shadow-indigo-200/60 ring-1 ring-slate-100">
+          <div className="relative h-36 bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-500">
+            <div
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 1px 1px, white 1.5px, transparent 0)",
+                backgroundSize: "24px 24px",
+              }}
+            />
+            <div className="absolute -bottom-10 right-10 h-36 w-36 rounded-full bg-white/10" />
 
-        {/* Page Header */}
-        <div className="mb-8">
+            <button
+              type="button"
+              onClick={() => navigate("/profile")}
+              className="absolute left-5 top-5 rounded-xl bg-white/20 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white hover:text-indigo-700"
+            >
+              ← Back to profile
+            </button>
+          </div>
 
-          <p className="text-sm font-semibold text-blue-600 mb-2">
-            ACCOUNT SETTINGS
-          </p>
-
-          <h1 className="text-3xl font-bold text-slate-800">
-            Update Your Profile
-          </h1>
-
-          <p className="text-slate-500 mt-2">
-            Manage your personal information and professional details.
-          </p>
-
-        </div>
-
-        {/* Main Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-
-          {/* Profile Photo Section */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-8 sm:px-10">
-
-            <div className="flex flex-col sm:flex-row items-center gap-6">
-
+          <div className="px-6 pb-8 sm:px-10">
+            <div className="relative z-10 -mt-14 flex flex-col items-center gap-5 sm:flex-row sm:items-end">
+              {/* Avatar with upload button */}
               <div className="relative">
+                <div className="rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 p-1 shadow-xl">
+                  {photoSrc ? (
+                    <img
+                      src={photoSrc}
+                      alt="Profile"
+                      onError={() => setImgFailed(true)}
+                      className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-100 to-pink-100 text-4xl">
+                      👤
+                    </div>
+                  )}
+                </div>
 
-                <img
-                  src={
-                    imagePreview ||
-                    profile.profilePhoto ||
-                    "https://placehold.co/120x120?text=Profile"
-                  }
-                  alt="Profile"
-                  className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md"
-                />
-
-                <label className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700 shadow-md">
-
-                  <span className="text-lg">+</span>
-
+                <label
+                  title="Change photo"
+                  className="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-lg font-bold text-white shadow-lg ring-2 ring-white transition hover:scale-110"
+                >
+                  +
                   <input
                     type="file"
                     accept="image/*"
                     onChange={handleImageChange}
                     className="hidden"
                   />
-
                 </label>
-
               </div>
 
-              <div className="text-center sm:text-left">
-
-                <h2 className="text-xl font-semibold text-slate-800">
-                  Profile Photo
-                </h2>
-
-                <p className="text-sm text-slate-500 mt-1">
-                  Upload a professional photo for your account.
+              <div className="pb-1 text-center sm:text-left">
+                <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
+                  Account settings
                 </p>
-
-                <p className="text-xs text-slate-400 mt-2">
-                  JPG, PNG or other image formats. Maximum 2MB.
+                <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+                  Update your profile
+                </h1>
+                <p className="mt-1 text-sm text-slate-500">
+                  {imageFile
+                    ? `Selected: ${imageFile.name}`
+                    : "JPG, PNG or other image formats. Maximum 2MB."}
                 </p>
-
               </div>
-
             </div>
-
           </div>
-
-          <form onSubmit={handleSubmit} className="p-6 sm:p-10">
-
-            {/* Messages */}
-            {error && (
-              <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-                {error}
-              </div>
-            )}
-
-            {message && (
-              <div className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
-                {message}
-              </div>
-            )}
-
-            {/* Personal Information */}
-            <div className="mb-10">
-
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-slate-800">
-                  Personal Information
-                </h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  Add your basic personal details.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Phone Number
-                  </label>
-
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={profile.phone}
-                    onChange={handleChange}
-                    placeholder="Enter phone number"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Date of Birth
-                  </label>
-
-                  <input
-                    type="date"
-                    name="dateOfBirth"
-                    value={profile.dateOfBirth}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Gender
-                  </label>
-
-                  <select
-                    name="gender"
-                    value={profile.gender}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-                  >
-                    <option value="">Select gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                    <option value="Prefer not to say">Prefer not to say</option>
-                  </select>
-                </div>
-
-              </div>
-
-            </div>
-
-            {/* Address Information */}
-            <div className="mb-10 border-t border-slate-200 pt-8">
-
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-slate-800">
-                  Address Information
-                </h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  Where are you currently located?
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-                <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Full Address
-                  </label>
-
-                  <textarea
-                    name="address"
-                    value={profile.address}
-                    onChange={handleChange}
-                    rows="3"
-                    placeholder="Enter your full address"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    City
-                  </label>
-
-                  <input
-                    type="text"
-                    name="city"
-                    value={profile.city}
-                    onChange={handleChange}
-                    placeholder="Enter city"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    State
-                  </label>
-
-                  <input
-                    type="text"
-                    name="state"
-                    value={profile.state}
-                    onChange={handleChange}
-                    placeholder="Enter state"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Country
-                  </label>
-
-                  <input
-                    type="text"
-                    name="country"
-                    value={profile.country}
-                    onChange={handleChange}
-                    placeholder="Enter country"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Pincode
-                  </label>
-
-                  <input
-                    type="text"
-                    name="pincode"
-                    value={profile.pincode}
-                    onChange={handleChange}
-                    placeholder="Enter pincode"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
-                </div>
-
-              </div>
-
-            </div>
-
-            {/* Professional Information */}
-            <div className="mb-10 border-t border-slate-200 pt-8">
-
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-slate-800">
-                  Professional Information
-                </h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  Share your professional profiles.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    LinkedIn Profile
-                  </label>
-
-                  <input
-                    type="url"
-                    name="linkedin"
-                    value={profile.linkedin}
-                    onChange={handleChange}
-                    placeholder="https://linkedin.com/in/username"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    GitHub Profile
-                  </label>
-
-                  <input
-                    type="url"
-                    name="github"
-                    value={profile.github}
-                    onChange={handleChange}
-                    placeholder="https://github.com/username"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
-                    About Yourself
-                  </label>
-
-                  <textarea
-                    name="bio"
-                    value={profile.bio}
-                    onChange={handleChange}
-                    rows="4"
-                    placeholder="Write a short introduction about yourself..."
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
-                  />
-                </div>
-
-              </div>
-
-            </div>
-
-            {/* Buttons */}
-            <div className="border-t border-slate-200 pt-6 flex flex-col-reverse sm:flex-row justify-end gap-4">
-
-              <button
-                type="button"
-                onClick={() => navigate("/profile")}
-                className="px-6 py-3 rounded-lg border border-slate-300 text-slate-700 font-medium hover:bg-slate-100 transition"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-8 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 transition shadow-sm"
-              >
-                {saving ? "Saving..." : "Save Changes"}
-              </button>
-
-            </div>
-
-          </form>
-
         </div>
 
-      </div>
+        {/* Messages */}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-2xl bg-rose-50 px-5 py-4 text-sm font-medium text-rose-700 ring-1 ring-rose-200"
+          >
+            ⚠️ {error}
+          </div>
+        )}
 
+        {message && (
+          <div className="rounded-2xl bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200">
+            ✅ {message}
+          </div>
+        )}
+
+        {/* Personal information */}
+        <Section icon="👤" title="Personal information" subtitle="Add your basic personal details.">
+          <Field label="Phone number" icon="📞">
+            <input
+              type="tel"
+              name="phone"
+              value={profile.phone}
+              onChange={handleChange}
+              placeholder="Enter phone number"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="Date of birth" icon="🎂">
+            <input
+              type="date"
+              name="dateOfBirth"
+              value={profile.dateOfBirth}
+              onChange={handleChange}
+              className={`${inputClass} cursor-pointer`}
+            />
+          </Field>
+
+          <Field label="Gender" icon="⚥" full>
+            <div className="flex flex-wrap gap-2.5">
+              {GENDERS.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setProfile((prev) => ({ ...prev, gender: g }))}
+                  className={`rounded-full px-5 py-2 text-sm font-medium transition ${
+                    profile.gender === g
+                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </Field>
+        </Section>
+
+        {/* Address */}
+        <Section icon="📍" title="Address information" subtitle="Where are you currently located?">
+          <Field label="Full address" icon="🏠" full>
+            <textarea
+              name="address"
+              value={profile.address}
+              onChange={handleChange}
+              rows="3"
+              placeholder="Enter your full address"
+              className={`${inputClass} resize-none`}
+            />
+          </Field>
+
+          <Field label="City" icon="🏙️">
+            <input
+              type="text"
+              name="city"
+              value={profile.city}
+              onChange={handleChange}
+              placeholder="Enter city"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="State" icon="🗺️">
+            <input
+              type="text"
+              name="state"
+              value={profile.state}
+              onChange={handleChange}
+              placeholder="Enter state"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="Country" icon="🌍">
+            <input
+              type="text"
+              name="country"
+              value={profile.country}
+              onChange={handleChange}
+              placeholder="Enter country"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="Pincode" icon="📮">
+            <input
+              type="text"
+              name="pincode"
+              value={profile.pincode}
+              onChange={handleChange}
+              placeholder="Enter pincode"
+              className={inputClass}
+            />
+          </Field>
+        </Section>
+
+        {/* Professional */}
+        <Section icon="💼" title="Professional information" subtitle="Share your professional profiles.">
+          <Field label="LinkedIn profile" icon="🔗">
+            <input
+              type="url"
+              name="linkedin"
+              value={profile.linkedin}
+              onChange={handleChange}
+              placeholder="https://linkedin.com/in/username"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="GitHub profile" icon="🐙">
+            <input
+              type="url"
+              name="github"
+              value={profile.github}
+              onChange={handleChange}
+              placeholder="https://github.com/username"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="LeetCode profile" icon="🧩">
+            <input
+              type="url"
+              name="leetcode"
+              value={profile.leetcode}
+              onChange={handleChange}
+              placeholder="https://leetcode.com/u/username"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="GeeksforGeeks profile" icon="🌱">
+            <input
+              type="url"
+              name="gfg"
+              value={profile.gfg}
+              onChange={handleChange}
+              placeholder="https://www.geeksforgeeks.org/user/username"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="About yourself" icon="✍️" full>
+            <textarea
+              name="bio"
+              value={profile.bio}
+              onChange={handleChange}
+              rows="4"
+              placeholder="Write a short introduction about yourself..."
+              className={`${inputClass} resize-none`}
+            />
+            <p className="mt-1.5 text-right text-xs text-slate-400">
+              {profile.bio.length} characters
+            </p>
+          </Field>
+        </Section>
+
+        {/* Actions */}
+        <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => navigate("/profile")}
+            className="rounded-xl bg-white px-7 py-3 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-500 px-9 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+          >
+            {saving ? "Saving..." : "Save changes"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

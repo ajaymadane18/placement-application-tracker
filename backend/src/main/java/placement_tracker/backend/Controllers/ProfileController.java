@@ -29,7 +29,7 @@ public class ProfileController {
     public UserProfile updateProfile(
             Authentication authentication,
             @RequestBody UserProfile profile) {
-
+        System.out.println(profile);
         String email = authentication.getName();
 
         return profileService.updateProfile(email, profile);

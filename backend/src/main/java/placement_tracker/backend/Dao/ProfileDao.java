@@ -61,6 +61,8 @@ public class ProfileDao implements ProfileService {
         profile.setGender(updatedProfile.getGender());
         profile.setLinkedin(updatedProfile.getLinkedin());
         profile.setGithub(updatedProfile.getGithub());
+        profile.setLeetcode(updatedProfile.getLeetcode());
+        profile.setGfg(updatedProfile.getGfg());
         profile.setBio(updatedProfile.getBio());
 
         return profileRepository.save(profile);

@@ -30,6 +30,8 @@ public class UserProfile {
     private String gender;
     private String linkedin;
     private String github;
+    private String leetcode;
+    private String gfg;
     private String bio;
 
     @OneToOne
@@ -147,4 +149,30 @@ public class UserProfile {
     public void setRegister(Register register) {
         this.register = register;
     }
+
+	public String getLeetcode() {
+		return leetcode;
+	}
+
+	public void setLeetcode(String leetcode) {
+		this.leetcode = leetcode;
+	}
+
+	public String getGfg() {
+		return gfg;
+	}
+
+	public void setGfg(String gfg) {
+		this.gfg = gfg;
+	}
+
+	@Override
+	public String toString() {
+		return "UserProfile [id=" + id + ", profilePhoto=" + profilePhoto + ", phone=" + phone + ", address=" + address
+				+ ", city=" + city + ", state=" + state + ", country=" + country + ", pincode=" + pincode
+				+ ", dateOfBirth=" + dateOfBirth + ", gender=" + gender + ", linkedin=" + linkedin + ", github="
+				+ github + ", leetcode=" + leetcode + ", gfg=" + gfg + ", bio=" + bio + ", register=" + register + "]";
+	}
+	
+    
 }
