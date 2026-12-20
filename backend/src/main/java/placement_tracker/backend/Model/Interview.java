@@ -34,6 +34,11 @@ public class Interview {
 
     private String notes;
 
+    // Track email reminders
+    private boolean reminder24HoursSent = false;
+
+    private boolean reminder12HoursSent = false;
+
     @ManyToOne
     @JoinColumn(name = "application_id", nullable = false)
     private Application application;
@@ -102,6 +107,22 @@ public class Interview {
         this.notes = notes;
     }
 
+    public boolean isReminder24HoursSent() {
+        return reminder24HoursSent;
+    }
+
+    public void setReminder24HoursSent(boolean reminder24HoursSent) {
+        this.reminder24HoursSent = reminder24HoursSent;
+    }
+
+    public boolean isReminder12HoursSent() {
+        return reminder12HoursSent;
+    }
+
+    public void setReminder12HoursSent(boolean reminder12HoursSent) {
+        this.reminder12HoursSent = reminder12HoursSent;
+    }
+
     public Application getApplication() {
         return application;
     }
@@ -110,12 +131,18 @@ public class Interview {
         this.application = application;
     }
 
-	@Override
-	public String toString() {
-		return "Interview [interview_id=" + interview_id + ", interviewRound=" + interviewRound + ", interviewDate="
-				+ interviewDate + ", interviewTime=" + interviewTime + ", interviewMode=" + interviewMode
-				+ ", meetingLink=" + meetingLink + ", interviewStatus=" + interviewStatus + ", notes=" + notes
-				+ ", application=" + application + "]";
-	}
-    
+    @Override
+    public String toString() {
+        return "Interview [interview_id=" + interview_id
+                + ", interviewRound=" + interviewRound
+                + ", interviewDate=" + interviewDate
+                + ", interviewTime=" + interviewTime
+                + ", interviewMode=" + interviewMode
+                + ", meetingLink=" + meetingLink
+                + ", interviewStatus=" + interviewStatus
+                + ", notes=" + notes
+                + ", reminder24HoursSent=" + reminder24HoursSent
+                + ", reminder12HoursSent=" + reminder12HoursSent
+                + "]";
+    }
 }
