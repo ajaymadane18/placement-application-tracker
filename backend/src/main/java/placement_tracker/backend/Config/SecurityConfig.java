@@ -4,6 +4,7 @@ package placement_tracker.backend.Config;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,6 +20,9 @@ import placement_tracker.backend.Security.JwtAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
+	
+	@Value("${app.cors.allowed-origin}")
+	private String allowedOrigin;
 
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -57,9 +61,7 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-            List.of("http://localhost:5173")
-        );
+        configuration.setAllowedOrigins(List.of(allowedOrigin));
 
         configuration.setAllowedMethods(
             List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
