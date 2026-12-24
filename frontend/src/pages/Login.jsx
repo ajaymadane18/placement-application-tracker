@@ -29,32 +29,41 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const API_URL=import.meta.env.VITE_API_URL
-const checkLogin = (data) => {
-  axios.post(`${API_URL}/CheckLogin`, data).then(
-    (response) => {
 
-      if (response.data.token) {
-        localStorage.setItem("token", response.data.token);
-        localStorage.setItem("email", response.data.email);
+const API_URL = import.meta.env.VITE_API_URL;
 
-        alert("Login successful");
+const checkLogin = async (data) => {
+  try {
+    const response = await axios.post(
+      `${API_URL}/CheckLogin`,
+      data
+    );
 
-        setTimeout(() => {
-          navigate("/dashboard");
-        }, 1500);
+    if (response.data.token) {
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("email", response.data.email);
 
-      } else {
-        alert(response.data.message);
-      }
-
-    },
-    (error) => {
-      alert("Server down");
-      console.log(error);
+      alert("Login successful");
+      navigate("/dashboard");
+    } else {
+      alert(response.data.message || "Login failed");
     }
-  );
+
+  } catch (error) {
+    console.log("Login API Error:", error);
+    console.log("Response status:", error.response?.status);
+    console.log("Response data:", error.response?.data);
+
+    if (error.response) {
+      alert(`Backend error: ${error.response.status}`);
+    } else if (error.request) {
+      alert("Cannot reach backend. Check CORS or server availability.");
+    } else {
+      alert(error.message);
+    }
+  }
 };
+
 
   const handleform = (e) => {
     e.preventDefault();
