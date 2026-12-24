@@ -16,7 +16,7 @@ import placement_tracker.backend.Model.Register;
 import placement_tracker.backend.Security.JwtService;
 import placement_tracker.backend.Services.HomeService;
 @RestController
-@CrossOrigin(origins = "http://localhost:5173")
+
 public class HomeContoller {
 	@Autowired
 	private HomeService hs;  

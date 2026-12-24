@@ -12,7 +12,7 @@ import placement_tracker.backend.Services.InterviewService;
 
 @RestController
 @RequestMapping("/api/interviews")
-@CrossOrigin
+
 public class InterviewController {
 
     @Autowired
